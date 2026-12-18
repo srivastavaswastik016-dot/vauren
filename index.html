@@ -143,6 +143,11 @@ section{padding:96px 0}
 .leather-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--gap);align-items:center}
 .leather-grid .t{padding:8px 0}
 .leather-grid .t p{font-size:17px;color:var(--mute);margin:18px 0 28px;max-width:28em}
+.tlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+.tlist li{padding:11px 0 11px 22px;border-bottom:1px solid var(--line);position:relative;font-size:15px}
+.tlist li::before{content:"";position:absolute;left:0;top:20px;width:10px;height:2px;background:var(--o)}
+#trophies .row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+@media(max-width:640px){.tlist{grid-template-columns:minmax(0,1fr)}}
 .leather-grid .pic{border-radius:var(--r);overflow:hidden;box-shadow:var(--sh)}
 @media(max-width:860px){.leather-grid{grid-template-columns:minmax(0,1fr)}}
 .mats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
@@ -209,7 +214,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <a class="wafloat" href="https://wa.me/918840108562?text=Hi%20Vauren%2C%20I'd%20like%20to%20know%20about%20laser-engraved%20gifts." target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8.5c0 3.5 2.6 6.5 6.3 6.7l.9-1.6-1.9-.9-.8.8c-1.2-.5-2.2-1.5-2.7-2.7l.8-.8-.9-1.9z" fill="currentColor"/></svg></a>
 <header><div class="wrap">
   <a class="brand" href="#top"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2 24 23H2z" fill="#ff6a13"/><path d="M13 9 18.5 20h-11z" fill="#fff"/></svg>Vauren</a>
-  <nav><a href="#process">Process</a><a href="#sets">Gift sets</a><a href="#materials">Materials</a><a href="#celebrations">Weddings</a><a href="#bulk">Bulk orders</a><a class="pill sm" href="#quote">Get a quote</a></nav>
+  <nav><a href="#process">Process</a><a href="#sets">Gift sets</a><a href="#materials">Materials</a><a href="#celebrations">Weddings</a><a href="#trophies">Trophies</a><a href="#bulk">Bulk orders</a><a class="pill sm" href="#quote">Get a quote</a></nav>
 </div></header>
 
 <section class="hero" id="top"><div class="wrap">
@@ -369,12 +374,28 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <ul class="uses card"><li><h3>Onboarding</h3><p>A welcome kit on day one, with the new joiner's name on the bottle or diary.</p></li><li><h3>Diwali and festivals</h3><p>Engraved gift sets for the whole team or for your key clients.</p></li><li><h3>Client gifts</h3><p>Leather and steel kits that stay on a client's desk for years.</p></li><li><h3>Events and conferences</h3><p>Branded pens and keychains in volume for stalls and delegate bags.</p></li><li><h3>Awards and milestones</h3><p>Work anniversaries, promotions and sales awards, engraved with names and dates.</p></li></ul>
 </div></section>
 
-<section class="white" id="bulk"><div class="wrap">
+<section id="trophies" class="white"><div class="wrap leather-grid">
+  <div class="t">
+    <div class="eyebrow" style="color:var(--o-ink);margin-bottom:14px">Schools and sports</div>
+    <h2>Trophies and <em>medals</em></h2>
+    <p>Trophies, medals, plaques and shields in acrylic, crystal, metal and wood. We engrave your school crest and each winner's name, and send a free mockup with your crest before we start.</p>
+    <ul class="tlist">
+      <li>Sports day and inter-house meets</li>
+      <li>Annual day and academic awards</li>
+      <li>House cups and rolling trophies</li>
+      <li>Teacher and alumni recognition</li>
+    </ul>
+    <div class="row" style="margin-top:26px"><span class="price">Price on request</span><a class="pill" href="#quote" data-occ="School trophies and medals">Ask for a quote</a></div>
+  </div>
+  <div class="pic"><img src="media/occasion-awards.jpg" alt="Engraved crystal trophy, gold medal and metal plaque with a winner's name" loading="lazy"></div>
+</div></section>
+
+<section id="bulk"><div class="wrap">
   <div class="head">
     <div><div class="eyebrow">Bulk orders</div><h2>Twenty or <em>two thousand</em></h2></div>
     <p class="lead">Large orders work the same way as small ones.</p>
   </div>
-  <div class="bulk"><ul class="card" style="box-shadow:none;background:var(--bg)">
+  <div class="bulk"><ul class="card" style="box-shadow:none;background:#fff">
     <li>Mix sets and items in one order</li>
     <li>Individual names or employee IDs on each piece</li>
     <li>A digital proof to approve before engraving</li>
@@ -403,7 +424,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <label>Gift set<select id="q-set" name="set"><option>Essentials Duo</option><option>Desk Trio</option><option>Kanpur Leather Executive Kit</option><option>Welcome Kit</option><option>Eco Bamboo Set</option><option>Event Bulk Pack</option><option>Custom mix</option></select></label>
     <label>Quantity<input id="q-qty" name="qty" type="number" min="1" inputmode="numeric" placeholder="e.g. 50"></label>
     <label>Needed by<input id="q-date" name="date" type="date"></label>
-    <label>Occasion<select id="q-occ" name="occ"><option>Onboarding</option><option>Diwali or festival</option><option>Client gifting</option><option>Event or conference</option><option>Awards</option><option>Wedding or personal gift</option><option>Other</option></select></label>
+    <label>Occasion<select id="q-occ" name="occ"><option>Onboarding</option><option>Diwali or festival</option><option>Client gifting</option><option>Event or conference</option><option>Awards</option><option>School trophies and medals</option><option>Wedding or personal gift</option><option>Other</option></select></label>
     <label class="full">Anything else (names on items, colours, budget per set)<textarea id="q-notes" name="notes"></textarea></label>
     <div class="full"><button class="btn" type="submit">Prepare my request</button></div>
     <div id="out" aria-live="polite">
