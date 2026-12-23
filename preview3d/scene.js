@@ -47,13 +47,13 @@
     const bumpRough = surface(80, 60, 30, 18);       // plastic and rubber
 
     // ---------- materials
-    const cream = new THREE.MeshPhysicalMaterial({ color: 0xebdfd3, roughness: 0.84, roughnessMap: bumpPaint, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.35, bumpMap: bumpPaint, bumpScale: 0.03 });
-    const creamDark = new THREE.MeshStandardMaterial({ color: 0xd9cabd, roughness: 0.6, bumpMap: bumpPaint, bumpScale: 0.03 });
-    const steel = new THREE.MeshStandardMaterial({ color: 0xc9cdd1, roughness: 0.3, roughnessMap: bumpBrushed, metalness: 0.9, bumpMap: bumpBrushed, bumpScale: 0.05 });
-    const steelDark = new THREE.MeshStandardMaterial({ color: 0x7d8388, roughness: 0.7, roughnessMap: bumpBrushed, metalness: 0.85, bumpMap: bumpBrushed, bumpScale: 0.05 });
-    const chrome = new THREE.MeshStandardMaterial({ color: 0xe8ebee, roughness: 0.12, metalness: 1, bumpMap: bumpBrushed, bumpScale: 0.015 });
-    const black = new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.84, roughnessMap: bumpRough, metalness: 0.25, bumpMap: bumpRough, bumpScale: 0.04 });
-    const rubber = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.92, bumpMap: bumpRough, bumpScale: 0.06 });
+    const cream = new THREE.MeshPhysicalMaterial({ color: 0xebdfd3, roughness: 0.84, roughnessMap: bumpPaint, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.35, bumpMap: bumpPaint, bumpScale: 0.07 });
+    const creamDark = new THREE.MeshStandardMaterial({ color: 0xd9cabd, roughness: 0.6, bumpMap: bumpPaint, bumpScale: 0.07 });
+    const steel = new THREE.MeshStandardMaterial({ color: 0xc9cdd1, roughness: 0.3, roughnessMap: bumpBrushed, metalness: 0.9, bumpMap: bumpBrushed, bumpScale: 0.13 });
+    const steelDark = new THREE.MeshStandardMaterial({ color: 0x7d8388, roughness: 0.7, roughnessMap: bumpBrushed, metalness: 0.85, bumpMap: bumpBrushed, bumpScale: 0.13 });
+    const chrome = new THREE.MeshStandardMaterial({ color: 0xe8ebee, roughness: 0.12, metalness: 1, bumpMap: bumpBrushed, bumpScale: 0.05 });
+    const black = new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.84, roughnessMap: bumpRough, metalness: 0.25, bumpMap: bumpRough, bumpScale: 0.09 });
+    const rubber = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.92, bumpMap: bumpRough, bumpScale: 0.12 });
     const glass = new THREE.MeshPhysicalMaterial({ color: 0x0d2b3a, roughness: 0.05, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.02 });
     const glow = new THREE.MeshBasicMaterial({ color: 0x35e4ff });
     const red = new THREE.MeshStandardMaterial({ color: 0xd8261d, roughness: 0.35 });
@@ -251,8 +251,8 @@
     bottleTex.anisotropy = 8;
     // powder coat with fine spun lines around the bottle, grain and light scuffs
     const bumpBottle = surface(1400, 30, 26, 16);
-    const bottleMat = new THREE.MeshPhysicalMaterial({ map: bottleTex, emissiveMap: heatTex, emissive: 0xffffff, emissiveIntensity: 1.6, roughness: 0.8, roughnessMap: bumpBottle, metalness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.25, bumpMap: bumpBottle, bumpScale: 0.035 });
-    const paint = new THREE.MeshPhysicalMaterial({ color: 0x0f5960, roughness: 0.8, roughnessMap: bumpBottle, metalness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.25, bumpMap: bumpBottle, bumpScale: 0.035 });
+    const bottleMat = new THREE.MeshPhysicalMaterial({ map: bottleTex, emissiveMap: heatTex, emissive: 0xffffff, emissiveIntensity: 1.6, roughness: 0.8, roughnessMap: bumpBottle, metalness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.25, bumpMap: bumpBottle, bumpScale: 0.07 });
+    const paint = new THREE.MeshPhysicalMaterial({ color: 0x0f5960, roughness: 0.8, roughnessMap: bumpBottle, metalness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.25, bumpMap: bumpBottle, bumpScale: 0.07 });
     const R = 3.4, LEN = 18;
     const bottleY = 12.9 + Math.sqrt((R + 0.9) ** 2 - 1.8 ** 2);
     const bottle = new THREE.Group();
@@ -350,28 +350,28 @@
     // ---------- ground and lights
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({ opacity: 0.16 }));
     ground.rotation.x = -PI / 2; ground.receiveShadow = true; scene.add(ground);
-    scene.add(new THREE.HemisphereLight(0xfffaf4, 0xbdb5ad, 0.5));
+    scene.add(new THREE.HemisphereLight(0xfffaf4, 0x9c948c, 0.28));
     // big warm key, soft shadow edge
-    const key = new THREE.DirectionalLight(0xfff0e0, 1.4);
+    const key = new THREE.DirectionalLight(0xffeedd, 1.9);
     key.position.set(-32, 72, 46); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
     Object.assign(key.shadow.camera, { left: -45, right: 45, top: 50, bottom: -45, near: 10, far: 220 });
     key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.radius = 4;
     scene.add(key);
     // cool rim catches the bevels, low warm fill lifts the shadow side
-    const rim = new THREE.DirectionalLight(0xd9e7ff, 0.95); rim.position.set(42, 34, -42); scene.add(rim);
-    const fill = new THREE.DirectionalLight(0xffe7d2, 0.3); fill.position.set(40, 10, 50); scene.add(fill);
+    const rim = new THREE.DirectionalLight(0xd9e7ff, 1.2); rim.position.set(42, 34, -42); scene.add(rim);
+    const fill = new THREE.DirectionalLight(0xffe7d2, 0.22); fill.position.set(40, 10, 50); scene.add(fill);
 
     function makeEnv(renderer) {
       if (renderer.shadowMap) renderer.shadowMap.type = THREE.PCFShadowMap;   // lets the key shadow use its soft radius
       const pm = new THREE.PMREMGenerator(renderer), env = new THREE.Scene();
-      env.add(new THREE.Mesh(new THREE.BoxGeometry(100, 60, 100), new THREE.MeshBasicMaterial({ color: 0x77736f, side: THREE.BackSide })));
+      env.add(new THREE.Mesh(new THREE.BoxGeometry(100, 60, 100), new THREE.MeshBasicMaterial({ color: 0x3c3936, side: THREE.BackSide })));
       // one very large softbox above and in front, like a studio key light
-      const soft = new THREE.Mesh(new THREE.PlaneGeometry(80, 46), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfff2e6).multiplyScalar(2.6), side: THREE.DoubleSide }));
+      const soft = new THREE.Mesh(new THREE.PlaneGeometry(80, 46), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfff2e6).multiplyScalar(3.2), side: THREE.DoubleSide }));
       soft.position.set(-22, 26, 34); soft.lookAt(0, 0, 0); env.add(soft);
       const panelAt = (w, h, c, p, r) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(...p); m.rotation.set(...r); env.add(m); };
       panelAt(60, 18, 0xffffff, [0, 29, 0], [PI / 2, 0, 0]);
-      panelAt(34, 30, 0xf3ece6, [-49, 6, 0], [0, PI / 2, 0]);
-      panelAt(44, 22, 0xffffff, [0, 6, 49], [0, PI, 0]);
+      panelAt(34, 30, 0x9a948e, [-49, 6, 0], [0, PI / 2, 0]);
+      panelAt(44, 22, 0x8c8884, [0, 6, 49], [0, PI, 0]);
       panelAt(20, 40, 0xe8f2ff, [49, 8, -10], [0, -PI / 2, 0]);
       scene.environment = pm.fromScene(env, 0.04).texture; pm.dispose();
     }
