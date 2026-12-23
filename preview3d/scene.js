@@ -352,24 +352,31 @@
     ground.rotation.x = -PI / 2; ground.receiveShadow = true; scene.add(ground);
     scene.add(new THREE.HemisphereLight(0xfffaf4, 0x9c948c, 0.28));
     // big warm key, soft shadow edge
-    const key = new THREE.DirectionalLight(0xffeedd, 1.9);
+    const key = new THREE.DirectionalLight(0xffeedd, 1.15);
     key.position.set(-32, 72, 46); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
     Object.assign(key.shadow.camera, { left: -45, right: 45, top: 50, bottom: -45, near: 10, far: 220 });
     key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.radius = 4;
     scene.add(key);
+    // big soft spot from high front-left: a pool of light that falls off across the machine
+    const softKey = new THREE.SpotLight(0xffe9d6, 2.4, 0, 0.5, 1, 0);
+    softKey.position.set(-46, 92, 66); softKey.target.position.set(0, 14, 0);
+    softKey.castShadow = true; softKey.shadow.mapSize.set(1024, 1024); softKey.shadow.radius = 5;
+    softKey.shadow.bias = -0.0005; softKey.shadow.normalBias = 0.02; softKey.shadow.camera.near = 40; softKey.shadow.camera.far = 260;
+    scene.add(softKey); scene.add(softKey.target);
     // cool rim catches the bevels, low warm fill lifts the shadow side
     const rim = new THREE.DirectionalLight(0xd9e7ff, 1.2); rim.position.set(42, 34, -42); scene.add(rim);
     const fill = new THREE.DirectionalLight(0xffe7d2, 0.22); fill.position.set(40, 10, 50); scene.add(fill);
 
     function makeEnv(renderer) {
       if (renderer.shadowMap) renderer.shadowMap.type = THREE.PCFShadowMap;   // lets the key shadow use its soft radius
+      if ("toneMappingExposure" in renderer) renderer.toneMappingExposure = 0.88;
       const pm = new THREE.PMREMGenerator(renderer), env = new THREE.Scene();
       env.add(new THREE.Mesh(new THREE.BoxGeometry(100, 60, 100), new THREE.MeshBasicMaterial({ color: 0x3c3936, side: THREE.BackSide })));
       // one very large softbox above and in front, like a studio key light
       const soft = new THREE.Mesh(new THREE.PlaneGeometry(80, 46), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfff2e6).multiplyScalar(3.2), side: THREE.DoubleSide }));
       soft.position.set(-22, 26, 34); soft.lookAt(0, 0, 0); env.add(soft);
       const panelAt = (w, h, c, p, r) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(...p); m.rotation.set(...r); env.add(m); };
-      panelAt(60, 18, 0xffffff, [0, 29, 0], [PI / 2, 0, 0]);
+      panelAt(60, 18, 0xcfc9c3, [0, 29, 0], [PI / 2, 0, 0]);
       panelAt(34, 30, 0x9a948e, [-49, 6, 0], [0, PI / 2, 0]);
       panelAt(44, 22, 0x8c8884, [0, 6, 49], [0, PI, 0]);
       panelAt(20, 40, 0xe8f2ff, [49, 8, -10], [0, -PI / 2, 0]);
