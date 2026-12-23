@@ -49,8 +49,8 @@
     // ---------- materials
     const cream = new THREE.MeshPhysicalMaterial({ color: 0xebdfd3, roughness: 0.84, roughnessMap: bumpPaint, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.35, bumpMap: bumpPaint, bumpScale: 0.07 });
     const creamDark = new THREE.MeshStandardMaterial({ color: 0xd9cabd, roughness: 0.6, bumpMap: bumpPaint, bumpScale: 0.07 });
-    const steel = new THREE.MeshStandardMaterial({ color: 0xc9cdd1, roughness: 0.3, roughnessMap: bumpBrushed, metalness: 0.9, bumpMap: bumpBrushed, bumpScale: 0.13 });
-    const steelDark = new THREE.MeshStandardMaterial({ color: 0x7d8388, roughness: 0.7, roughnessMap: bumpBrushed, metalness: 0.85, bumpMap: bumpBrushed, bumpScale: 0.13 });
+    const steel = new THREE.MeshStandardMaterial({ color: 0xc9cdd1, roughness: 0.3, roughnessMap: bumpBrushed, metalness: 0.9, bumpMap: bumpBrushed, bumpScale: 0.08 });
+    const steelDark = new THREE.MeshStandardMaterial({ color: 0x7d8388, roughness: 0.7, roughnessMap: bumpBrushed, metalness: 0.85, bumpMap: bumpBrushed, bumpScale: 0.08 });
     const chrome = new THREE.MeshStandardMaterial({ color: 0xe8ebee, roughness: 0.12, metalness: 1, bumpMap: bumpBrushed, bumpScale: 0.05 });
     const black = new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.84, roughnessMap: bumpRough, metalness: 0.25, bumpMap: bumpRough, bumpScale: 0.09 });
     const rubber = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.92, bumpMap: bumpRough, bumpScale: 0.12 });
@@ -369,7 +369,7 @@
 
     function makeEnv(renderer) {
       if (renderer.shadowMap) renderer.shadowMap.type = THREE.PCFShadowMap;   // lets the key shadow use its soft radius
-      if ("toneMappingExposure" in renderer) renderer.toneMappingExposure = 0.88;
+      if ("toneMappingExposure" in renderer) renderer.toneMappingExposure = 0.8;
       const pm = new THREE.PMREMGenerator(renderer), env = new THREE.Scene();
       env.add(new THREE.Mesh(new THREE.BoxGeometry(100, 60, 100), new THREE.MeshBasicMaterial({ color: 0x3c3936, side: THREE.BackSide })));
       // one very large softbox above and in front, like a studio key light
