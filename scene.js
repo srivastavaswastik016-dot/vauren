@@ -17,30 +17,100 @@
       const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
     }
     const brushRough = brushed(256, 256, "#7a7a7a", 120);
+    // height maps that break up the surfaces: fine brush lines, grain, a few scratches and soft blotches
+    function surface(lines, grain, scratches, blotch) {
+      const n = 512, c = makeCanvas(n, n), x = c.getContext("2d");
+      x.fillStyle = "#808080"; x.fillRect(0, 0, n, n);
+      for (let i = 0; i < blotch; i++) {
+        const cx = Math.random() * n, cy = Math.random() * n, r = 30 + Math.random() * 90, v = 128 + (Math.random() - 0.5) * 40;
+        const g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+        g.addColorStop(0, `rgba(${v},${v},${v},0.35)`); g.addColorStop(1, "rgba(128,128,128,0)");
+        x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2);
+      }
+      for (let i = 0; i < lines; i++) {
+        const v = 128 + (Math.random() - 0.5) * 150, y = Math.random() * n, len = n * (0.3 + Math.random() * 0.9);
+        x.fillStyle = `rgba(${v},${v},${v},0.5)`; x.fillRect(Math.random() * n - len / 2, y, len, Math.random() < 0.85 ? 1 : 2);
+      }
+      const img = x.getImageData(0, 0, n, n), d = img.data;
+      for (let i = 0; i < d.length; i += 4) { const q = (Math.random() - 0.5) * grain; d[i] += q; d[i + 1] += q; d[i + 2] += q; }
+      x.putImageData(img, 0, 0);
+      x.lineCap = "round";
+      for (let i = 0; i < scratches; i++) {
+        const sx = Math.random() * n, sy = Math.random() * n, a = (Math.random() - 0.5) * 1.2, l = 10 + Math.random() * 60;
+        x.strokeStyle = `rgba(${Math.random() < 0.5 ? "60,60,60" : "200,200,200"},0.6)`; x.lineWidth = 0.6 + Math.random();
+        x.beginPath(); x.moveTo(sx, sy); x.quadraticCurveTo(sx + Math.cos(a) * l * 0.5, sy + Math.sin(a) * l * 0.5 + (Math.random() - 0.5) * 6, sx + Math.cos(a) * l, sy + Math.sin(a) * l); x.stroke();
+      }
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+    }
+    const bumpBrushed = surface(2600, 26, 40, 10);   // brushed metal
+    const bumpPaint = surface(500, 34, 22, 26);      // painted / cast body
+    const bumpRough = surface(80, 60, 30, 18);       // plastic and rubber
 
     // ---------- materials
-    const cream = new THREE.MeshPhysicalMaterial({ color: 0xebdfd3, roughness: 0.42, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.35 });
-    const creamDark = new THREE.MeshStandardMaterial({ color: 0xd9cabd, roughness: 0.6 });
-    const steel = new THREE.MeshStandardMaterial({ color: 0xc9cdd1, roughness: 0.3, roughnessMap: brushRough, metalness: 0.9 });
-    const steelDark = new THREE.MeshStandardMaterial({ color: 0x7d8388, roughness: 0.35, metalness: 0.85 });
-    const chrome = new THREE.MeshStandardMaterial({ color: 0xe8ebee, roughness: 0.12, metalness: 1 });
-    const black = new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.42, metalness: 0.25 });
-    const rubber = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.92 });
+    const cream = new THREE.MeshPhysicalMaterial({ color: 0xebdfd3, roughness: 0.84, roughnessMap: bumpPaint, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.35, bumpMap: bumpPaint, bumpScale: 0.07 });
+    const creamDark = new THREE.MeshStandardMaterial({ color: 0xd9cabd, roughness: 0.6, bumpMap: bumpPaint, bumpScale: 0.07 });
+    const steel = new THREE.MeshStandardMaterial({ color: 0xc9cdd1, roughness: 0.3, roughnessMap: bumpBrushed, metalness: 0.9, bumpMap: bumpBrushed, bumpScale: 0.08 });
+    const steelDark = new THREE.MeshStandardMaterial({ color: 0x7d8388, roughness: 0.7, roughnessMap: bumpBrushed, metalness: 0.85, bumpMap: bumpBrushed, bumpScale: 0.08 });
+    const chrome = new THREE.MeshStandardMaterial({ color: 0xe8ebee, roughness: 0.12, metalness: 1, bumpMap: bumpBrushed, bumpScale: 0.05 });
+    const black = new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.84, roughnessMap: bumpRough, metalness: 0.25, bumpMap: bumpRough, bumpScale: 0.09 });
+    const rubber = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.92, bumpMap: bumpRough, bumpScale: 0.12 });
     const glass = new THREE.MeshPhysicalMaterial({ color: 0x0d2b3a, roughness: 0.05, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.02 });
     const glow = new THREE.MeshBasicMaterial({ color: 0x35e4ff });
     const red = new THREE.MeshStandardMaterial({ color: 0xd8261d, roughness: 0.35 });
     const yellow = new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: 0.45 });
 
     const shadowy = m => { m.castShadow = true; m.receiveShadow = true; return m; };
-    function rbox(w, h, d, r, mat) {
+    // texture coordinates from the surface itself, so brush lines keep one size and run the same way on every part
+    function boxUV(g, k = 1 / 14) {
+      const p = g.attributes.position, nm = g.attributes.normal, uv = new Float32Array(p.count * 2);
+      const ox = Math.random() * 9, oy = Math.random() * 9;
+      for (let i = 0; i < p.count; i++) {
+        const ax = Math.abs(nm.getX(i)), ay = Math.abs(nm.getY(i)), az = Math.abs(nm.getZ(i));
+        let u, v;
+        if (ay >= ax && ay >= az) { u = p.getX(i); v = p.getZ(i); } else if (ax >= az) { u = p.getZ(i); v = p.getY(i); } else { u = p.getX(i); v = p.getY(i); }
+        uv[i * 2] = u * k + ox; uv[i * 2 + 1] = v * k + oy;
+      }
+      g.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); return g;
+    }
+    // small, steady unevenness on edges and corners (same point, same push, so no cracks)
+    function hash(x, y, z) { const h = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453; return h - Math.floor(h); }
+    function rough(g, amp) {
+      if (amp <= 0) return g;
+      const p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i), l = Math.hypot(x, y, z) || 1;
+        const q = (hash(Math.round(x * 50), Math.round(y * 50), Math.round(z * 50)) - 0.5) * 2 * amp;
+        p.setXYZ(i, x + x / l * q, y + y / l * q, z + z / l * q);
+      }
+      p.needsUpdate = true; return g;
+    }
+    function rbox(w, h, d, r, mat, segs = 5) {
       r = Math.min(r, w / 2 - 0.01, h / 2 - 0.01, d / 2 - 0.01);
       const s = new THREE.Shape(), x = -w / 2 + r, y = -h / 2 + r, W = w - 2 * r, H = h - 2 * r;
       s.moveTo(x, y); s.lineTo(x + W, y); s.lineTo(x + W, y + H); s.lineTo(x, y + H); s.lineTo(x, y);
-      const g = new THREE.ExtrudeGeometry(s, { depth: Math.max(0.01, d - 2 * r), bevelEnabled: true, bevelThickness: r, bevelSize: r, bevelSegments: 5, curveSegments: 8 });
-      g.center(); return shadowy(new THREE.Mesh(g, mat));
+      const g = new THREE.ExtrudeGeometry(s, { depth: Math.max(0.01, d - 2 * r), bevelEnabled: true, bevelThickness: r, bevelSize: r, bevelSegments: segs, curveSegments: 8 });
+      g.center(); boxUV(g); rough(g, Math.min(0.18, r * 0.09));
+      return shadowy(new THREE.Mesh(g, mat));
     }
-    const box = (w, h, d, mat) => shadowy(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat));
-    const cyl = (r1, r2, h, mat, seg = 48) => shadowy(new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), mat));
+    // every box gets a bevel; thin printed plates and textured panels keep their flat face
+    const box = (w, h, d, mat) => {
+      const m = Math.min(w, h, d);
+      if (mat.map || m <= 0.15) return shadowy(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat));
+      return rbox(w, h, d, Math.min(0.35, m * 0.2), mat, m < 1 ? 2 : 4);
+    };
+    // cylinders with rounded top and bottom edges
+    function bevelCyl(r1, r2, h, seg) {
+      const b = Math.max(0.01, Math.min(0.24, h * 0.25, r1 * 0.3, r2 * 0.3)), pts = [], N = 4;
+      pts.push(new THREE.Vector2(0, -h / 2));
+      for (let i = 0; i <= N; i++) { const a = -PI / 2 + (i / N) * PI / 2; pts.push(new THREE.Vector2(r2 - b + Math.cos(a) * b, -h / 2 + b + Math.sin(a) * b)); }
+      for (let i = 0; i <= N; i++) { const a = (i / N) * PI / 2; pts.push(new THREE.Vector2(r1 - b + Math.cos(a) * b, h / 2 - b + Math.sin(a) * b)); }
+      pts.push(new THREE.Vector2(0, h / 2));
+      return new THREE.LatheGeometry(pts, seg);
+    }
+    const cyl = (r1, r2, h, mat, seg = 48) => {
+      const g = bevelCyl(r1, r2, h, seg); boxUV(g, 1 / 8); rough(g, Math.min(0.05, Math.min(r1, r2, h) * 0.02));
+      return shadowy(new THREE.Mesh(g, mat));
+    };
     const torus = (r, t, mat) => shadowy(new THREE.Mesh(new THREE.TorusGeometry(r, t, 12, 48), mat));
     function at(m, x, y, z, parent) { m.position.set(x, y, z); (parent || machine).add(m); return m; }
     // knurled ring: thin ridges around a cylinder axis (y)
@@ -179,8 +249,10 @@
     const bottleTex = new THREE.CanvasTexture(tc), heatTex = new THREE.CanvasTexture(ec);
     if ("colorSpace" in bottleTex) bottleTex.colorSpace = THREE.SRGBColorSpace; else bottleTex.encoding = THREE.sRGBEncoding;
     bottleTex.anisotropy = 8;
-    const bottleMat = new THREE.MeshPhysicalMaterial({ map: bottleTex, emissiveMap: heatTex, emissive: 0xffffff, emissiveIntensity: 1.6, roughness: 0.4, metalness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.25 });
-    const paint = new THREE.MeshPhysicalMaterial({ color: 0x0f5960, roughness: 0.4, metalness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.25 });
+    // powder coat with fine spun lines around the bottle, grain and light scuffs
+    const bumpBottle = surface(1400, 30, 26, 16);
+    const bottleMat = new THREE.MeshPhysicalMaterial({ map: bottleTex, emissiveMap: heatTex, emissive: 0xffffff, emissiveIntensity: 1.6, roughness: 0.8, roughnessMap: bumpBottle, metalness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.25, bumpMap: bumpBottle, bumpScale: 0.07 });
+    const paint = new THREE.MeshPhysicalMaterial({ color: 0x0f5960, roughness: 0.8, roughnessMap: bumpBottle, metalness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.25, bumpMap: bumpBottle, bumpScale: 0.07 });
     const R = 3.4, LEN = 18;
     const bottleY = 12.9 + Math.sqrt((R + 0.9) ** 2 - 1.8 ** 2);
     const bottle = new THREE.Group();
@@ -196,9 +268,9 @@
     bottle.add(lathe(sh, paint));
     const neckRing = cyl(2.45, 2.45, 0.5, chrome, 64); neckRing.position.y = LEN / 2 + 3.2; bottle.add(neckRing);
     const capK = knurl(2.55, 2.6, 44, steel); capK.position.y = LEN / 2 + 4.75; bottle.add(capK);
-    const capTop = lathe([[2.55, 0], [2.3, 0.6], [1.6, 0.92], [0.01, 1.0]], chrome); capTop.position.y = LEN / 2 + 6.05; bottle.add(capTop);
+    const capTop = lathe([[2.55, 0], [2.62, 0.1], [2.6, 0.26], [2.48, 0.42], [2.3, 0.6], [1.6, 0.92], [0.01, 1.0]], chrome); capTop.position.y = LEN / 2 + 6.05; bottle.add(capTop);
     // steel base band (bare steel strip near the bottom)
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.015, R + 0.015, 0.5, 96, 1, true), chrome); band.position.y = -LEN / 2 + 0.6; bottle.add(band);
+    const band = cyl(R + 0.05, R + 0.05, 0.5, chrome, 96); band.position.y = -LEN / 2 + 0.6; bottle.add(band);
     bottle.rotation.z = -PI / 2; // lie along x, cap at +x
     const bottleHome = new THREE.Vector3(-4.5, bottleY, 1);
     bottle.position.copy(bottleHome);
@@ -278,22 +350,35 @@
     // ---------- ground and lights
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({ opacity: 0.16 }));
     ground.rotation.x = -PI / 2; ground.receiveShadow = true; scene.add(ground);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xcfc9c3, 0.75));
-    const key = new THREE.DirectionalLight(0xffffff, 1.15);
+    scene.add(new THREE.HemisphereLight(0xfffaf4, 0x9c948c, 0.28));
+    // big warm key, soft shadow edge
+    const key = new THREE.DirectionalLight(0xffeedd, 1.15);
     key.position.set(-32, 72, 46); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
     Object.assign(key.shadow.camera, { left: -45, right: 45, top: 50, bottom: -45, near: 10, far: 220 });
-    key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+    key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.radius = 4;
     scene.add(key);
-    const rim = new THREE.DirectionalLight(0xffffff, 0.6); rim.position.set(42, 34, -42); scene.add(rim);
-    const fill = new THREE.DirectionalLight(0xffffff, 0.25); fill.position.set(40, 10, 50); scene.add(fill);
+    // big soft spot from high front-left: a pool of light that falls off across the machine
+    const softKey = new THREE.SpotLight(0xffe9d6, 2.4, 0, 0.5, 1, 0);
+    softKey.position.set(-46, 92, 66); softKey.target.position.set(0, 14, 0);
+    softKey.castShadow = true; softKey.shadow.mapSize.set(1024, 1024); softKey.shadow.radius = 5;
+    softKey.shadow.bias = -0.0005; softKey.shadow.normalBias = 0.02; softKey.shadow.camera.near = 40; softKey.shadow.camera.far = 260;
+    scene.add(softKey); scene.add(softKey.target);
+    // cool rim catches the bevels, low warm fill lifts the shadow side
+    const rim = new THREE.DirectionalLight(0xd9e7ff, 1.2); rim.position.set(42, 34, -42); scene.add(rim);
+    const fill = new THREE.DirectionalLight(0xffe7d2, 0.22); fill.position.set(40, 10, 50); scene.add(fill);
 
     function makeEnv(renderer) {
+      if (renderer.shadowMap) renderer.shadowMap.type = THREE.PCFShadowMap;   // lets the key shadow use its soft radius
+      if ("toneMappingExposure" in renderer) renderer.toneMappingExposure = 0.8;
       const pm = new THREE.PMREMGenerator(renderer), env = new THREE.Scene();
-      env.add(new THREE.Mesh(new THREE.BoxGeometry(100, 60, 100), new THREE.MeshBasicMaterial({ color: 0x8a8784, side: THREE.BackSide })));
+      env.add(new THREE.Mesh(new THREE.BoxGeometry(100, 60, 100), new THREE.MeshBasicMaterial({ color: 0x3c3936, side: THREE.BackSide })));
+      // one very large softbox above and in front, like a studio key light
+      const soft = new THREE.Mesh(new THREE.PlaneGeometry(80, 46), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfff2e6).multiplyScalar(3.2), side: THREE.DoubleSide }));
+      soft.position.set(-22, 26, 34); soft.lookAt(0, 0, 0); env.add(soft);
       const panelAt = (w, h, c, p, r) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(...p); m.rotation.set(...r); env.add(m); };
-      panelAt(60, 18, 0xffffff, [0, 29, 0], [PI / 2, 0, 0]);
-      panelAt(34, 30, 0xf3ece6, [-49, 6, 0], [0, PI / 2, 0]);
-      panelAt(44, 22, 0xffffff, [0, 6, 49], [0, PI, 0]);
+      panelAt(60, 18, 0xcfc9c3, [0, 29, 0], [PI / 2, 0, 0]);
+      panelAt(34, 30, 0x9a948e, [-49, 6, 0], [0, PI / 2, 0]);
+      panelAt(44, 22, 0x8c8884, [0, 6, 49], [0, PI, 0]);
       panelAt(20, 40, 0xe8f2ff, [49, 8, -10], [0, -PI / 2, 0]);
       scene.environment = pm.fromScene(env, 0.04).texture; pm.dispose();
     }
